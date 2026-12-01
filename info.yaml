@@ -1,7 +1,7 @@
 # Tiny Tapeout project information
 project:
   title:        "RISC-V CPU"      # Project title
-  author:       ""      # Your name
+  author:       "Riddhi B"      # Your name
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
   description:  "32-Bit RISC-V CPU that executes RV32I Instruction Set Architecture (ISA) instructions with 5 Stage Pipelined architecture "      # One line description of what your project does
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
