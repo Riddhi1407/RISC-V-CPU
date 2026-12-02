@@ -29,16 +29,9 @@ module tt_um_RISCV_CPU_top (
     input  wire       rst_n     // reset_n - low to reset
 );
 
-  // All output pins must be assigned. If not used, assign to 0.
-    assign uio_oe  = 8'b00000010;
-    assign uio_out = {6'b000000, tx_serial, 1'b0};
-
-// List all unused inputs to prevent warnings
-wire _unused = &{ena, uio_in[1], uio_in[7:4], MMIO_Select, RX_FIFO_Full, TX_FIFOEmpty, 1'b0};
-
-    wire rx_serial  = uio_in[0];
+    wire rx_serial = uio_in[0];
     wire tx_serial;
-    wire In_Valid   = uio_in[2];
+    wire In_Valid = uio_in[2];
     wire reload_pin = uio_in[3];
     wire RX_BaudEN, TX_BaudEN;
     wire [7:0] RX_ByteD;
@@ -86,6 +79,13 @@ wire _unused = &{ena, uio_in[1], uio_in[7:4], MMIO_Select, RX_FIFO_Full, TX_FIFO
     assign GPIO_Pulse = MMIO_WriteEN && (MMIO_Offset == 5'h04) && MMIO_Write[2];
     assign MMIO_UartWE = MMIO_WriteEN && (MMIO_Offset == 5'h0C);
     assign MMIO_UartRE = MMIO_ReadEN  && (MMIO_Offset == 5'h0C);
+
+    // All output pins must be assigned. If not used, assign to 0.
+    assign uio_oe  = 8'b00000010;
+    assign uio_out = {6'b000000, tx_serial, 1'b0};
+
+// List all unused inputs to prevent warnings
+wire _unused = &{ena, uio_in[1], uio_in[7:4], MMIO_Select, RX_FIFO_Full, TX_FIFOEmpty, 1'b0};
 
 always @(*)
     begin
