@@ -282,16 +282,16 @@ always @(posedge clk or negedge rst_n)
 
 endmodule
 
-module Memory_Cycle(clk, rst_n, Reg_WriteM, Result_SrcM, Mem_WriteM, ALU_OPM, RD2M, PC_Plus4M, RDM, Reg_WriteW, Read_Data_W, RDW, ALU_OPW, PC_Plus4W, MMIO_Select, MMIO_Offset, MMIO_WriteEN, MMIO_ReadEN, MMIO_Write, MMIO_Read);
+module Memory_Cycle(clk, rst_n, Result_SrcW, Reg_WriteM, Result_SrcM, Mem_WriteM, ALU_OPM, RD2M, PC_Plus4M, RDM, Reg_WriteW, Read_Data_W, RDW, ALU_OPW, PC_Plus4W, MMIO_Select, MMIO_Offset, MMIO_WriteEN, MMIO_ReadEN, MMIO_Write, MMIO_Read);
 
 input clk, rst_n, Reg_WriteM, Mem_WriteM;
 input [1:0] Result_SrcM;
 input [4:0] RDM;
-input [31:0] ALU_OPM, RD2M, PC_Plus4M;
+input [31:0] ALU_OPM, RD2M, PC_Plus4M, MMIO_Read;
 output Reg_WriteW, MMIO_Select, MMIO_WriteEN, MMIO_ReadEN;
 output [1:0] Result_SrcW;
-output [4:0] RDW;
-output [31:0] ALU_OPW, PC_Plus4W, MMIO_Write, MMIO_Read;
+output [4:0] RDW, MMIO_Offset;
+output [31:0] ALU_OPW, PC_Plus4W, MMIO_Write, Read_Data_W;
 
 wire clk, rst_n, Reg_WriteM, Mem_WriteM, Reg_WriteW, MMIO_Select, MMIO_WriteEN, MMIO_ReadEN, DMem_WE;
 wire [1:0] Result_SrcM, Result_SrcW;
