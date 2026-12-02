@@ -10,8 +10,8 @@ from cocotb.triggers import ClockCycles
 async def test_project(dut):
     dut._log.info("Start")
 
-    # Set the clock period to 40 ns (25 MHz)
-    clock = Clock(dut.clk, 40, unit="ns")
+    # Set the clock period to 111.11 ns (9 MHz)
+    clock = Clock(dut.clk, 111.11, unit="ns")
     cocotb.start_soon(clock.start())
 
     # Reset
@@ -25,7 +25,7 @@ async def test_project(dut):
 
     dut._log.info("Test project behavior")
 
-    BIT_CYCLES = 2604
+    BIT_CYCLES = 938
 
     program = [
                0x00700093,     # addi x1, x0, 7
