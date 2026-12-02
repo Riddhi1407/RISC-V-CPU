@@ -17,7 +17,7 @@ parameter Stop_State = 2'b11;
 reg TX;
 reg [7:0] Data;
 reg [2:0] Index;
-reg [1:0] State = Idle_State;
+reg [1:0] State
 
 always @(posedge clk or negedge rst_n)
     begin
