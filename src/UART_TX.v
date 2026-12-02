@@ -9,15 +9,15 @@ output TX;
 
 wire busy;
 
-reg TX;
-reg [7:0] Data;
-reg [2:0] Index;
-reg [1:0] State = Idle_State;
-
 parameter Idle_State = 2'b00;
 parameter Start_State = 2'b01;
 parameter Data_State = 2'b10;
 parameter Stop_State = 2'b11;
+
+reg TX;
+reg [7:0] Data;
+reg [2:0] Index;
+reg [1:0] State = Idle_State;
 
 always @(posedge clk or negedge rst_n)
     begin
