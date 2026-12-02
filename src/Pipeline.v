@@ -46,8 +46,13 @@ output [31:0] PC_Plus4D, InstrcD, PCD;
 
     always @(posedge clk or negedge rst_n)
         begin
-
-            if(rst_n == 1'b0 || boot || PC_SrcE)
+            if (rst_n == 1'b0)
+                begin
+                    InstrcF_reg <= 32'h00000013;
+                    PCF_reg<= 32'h00000000;
+                    PC_Plus4F_reg<= 32'h00000000;
+                end
+            else if (boot || PC_SrcE)
                 begin
                     InstrcF_reg <= 32'h00000013;
                     PCF_reg <= 32'h00000000;
@@ -129,43 +134,59 @@ reg [31:0] RD1D_reg, RD2D_reg, Imm_ExtD_reg, PCD_reg, PC_Plus4D_reg;
                               );
 
 always @(posedge clk or negedge rst_n)
-    begin
-
-        if(rst_n == 1'b0 || Flush)
-                    begin
-                        Reg_WriteD_reg <= 1'b0;
-                        ALU_SrcD_reg <= 1'b0;
-                        Mem_WriteD_reg <= 1'b0;
-                        Result_SrcD_reg <= 2'b00;
-                        BranchD_reg <= 1'b0;
-                        ALU_ControlD_reg <= 3'b000;
-                        RD1D_reg <= 32'h00000000;
-                        RD2D_reg <= 32'h00000000;
-                        RS1D_reg <= 5'd0;
-                        RS2D_reg <= 5'd0;
-                        Imm_ExtD_reg <= 32'h00000000;
-                        RDD_reg <= 5'b00000;
-                        PCD_reg <= 32'h00000000;
-                        PC_Plus4D_reg <= 32'h00000000;
-                    end
-                else
-                    begin
-                        Reg_WriteD_reg <= Reg_WriteD;
-                        ALU_SrcD_reg <= ALU_SrcD;
-                        Mem_WriteD_reg <= Mem_WriteD;
-                        Result_SrcD_reg <= Result_SrcD;
-                        BranchD_reg <= BranchD;
-                        ALU_ControlD_reg <= ALU_ControlD;
-                        RD1D_reg <= RD1D;
-                        RD2D_reg <= RD2D;
-                        RDD_reg <= InstrcD[11:7];
-                        RS1D_reg <= InstrcD[19:15];
-                        RS2D_reg <= InstrcD[24:20];
-                        Imm_ExtD_reg <= Imm_ExtD;
-                        PCD_reg <= PCD;
-                        PC_Plus4D_reg <= PC_Plus4D;
-                    end
-    end
+        begin
+            if (rst_n == 1'b0)
+                begin
+                    Reg_WriteD_reg   <= 1'b0;
+                    ALU_SrcD_reg     <= 1'b0;
+                    Mem_WriteD_reg   <= 1'b0;
+                    Result_SrcD_reg  <= 2'b00;
+                    BranchD_reg      <= 1'b0;
+                    ALU_ControlD_reg <= 3'b000;
+                    RD1D_reg         <= 32'h00000000;
+                    RD2D_reg         <= 32'h00000000;
+                    RS1D_reg         <= 5'd0;
+                    RS2D_reg         <= 5'd0;
+                    Imm_ExtD_reg     <= 32'h00000000;
+                    RDD_reg          <= 5'b00000;
+                    PCD_reg          <= 32'h00000000;
+                    PC_Plus4D_reg    <= 32'h00000000;
+                end
+            else if (Flush)
+                begin
+                    Reg_WriteD_reg   <= 1'b0;
+                    ALU_SrcD_reg     <= 1'b0;
+                    Mem_WriteD_reg   <= 1'b0;
+                    Result_SrcD_reg  <= 2'b00;
+                    BranchD_reg      <= 1'b0;
+                    ALU_ControlD_reg <= 3'b000;
+                    RD1D_reg         <= 32'h00000000;
+                    RD2D_reg         <= 32'h00000000;
+                    RS1D_reg         <= 5'd0;
+                    RS2D_reg         <= 5'd0;
+                    Imm_ExtD_reg     <= 32'h00000000;
+                    RDD_reg          <= 5'b00000;
+                    PCD_reg          <= 32'h00000000;
+                    PC_Plus4D_reg    <= 32'h00000000;
+                end
+            else
+                begin
+                    Reg_WriteD_reg   <= Reg_WriteD;
+                    ALU_SrcD_reg     <= ALU_SrcD;
+                    Mem_WriteD_reg   <= Mem_WriteD;
+                    Result_SrcD_reg  <= Result_SrcD;
+                    BranchD_reg      <= BranchD;
+                    ALU_ControlD_reg <= ALU_ControlD;
+                    RD1D_reg         <= RD1D;
+                    RD2D_reg         <= RD2D;
+                    RDD_reg          <= InstrcD[11:7];
+                    RS1D_reg         <= InstrcD[19:15];
+                    RS2D_reg         <= InstrcD[24:20];
+                    Imm_ExtD_reg     <= Imm_ExtD;
+                    PCD_reg          <= PCD;
+                    PC_Plus4D_reg    <= PC_Plus4D;
+                end
+        end
 
     assign Reg_WriteE = Reg_WriteD_reg;
     assign ALU_SrcE = ALU_SrcD_reg;
