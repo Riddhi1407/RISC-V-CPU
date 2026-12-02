@@ -8,6 +8,8 @@ input [7:0] ui_in;
 output In_Ready, In_Full;
 output [31:0] Read_Word, Read_Byte;
 
+localparam [1:0] MODE_CASE2_DIR = 2'b10;
+
 wire clk, rst_n, In_Valid, Pulse, MMIO_RE, In_Ready, In_Full, In_Push, In_Pop;
 wire [1:0] Mode;
 wire [7:0] ui_in; 
@@ -21,8 +23,6 @@ reg In_ReadPtr;
 reg [23:0] In_Shift;
 
 reg [31:0] In_Latch [0:1];
-
-localparam [1:0] MODE_CASE2_DIR = 2'b10;
 
 always @(posedge clk or negedge rst_n)
     begin
@@ -88,6 +88,10 @@ output Out_Bsy, Out_Full;
 output [1:0] Mode;
 output [7:0] uo_out;
 
+localparam [1:0] MODE_NORMAL = 2'b00;
+localparam [1:0] MODE_CASE1_TEE = 2'b01;
+localparam [1:0] MODE_CASE2_DIR = 2'b10;
+
 wire clk, rst_n, MMIO_WriteEN, MMIO_Control, Out_Bsy, Out_Full, Out_pop, Out_Push;
 wire [7:0] ui_in, Byte_Shift;
 wire [31:0] MMIO_Write, Crr_Out;
@@ -98,10 +102,6 @@ reg Out_WritePtr, Out_ReadPtr;
 reg [1:0]  Out_ByteCnt, Out_Count, Mode;
 reg [7:0] uo_out;
 reg [31:0] Out_Latch [0:1];
-
-localparam [1:0] MODE_NORMAL = 2'b00;
-localparam [1:0] MODE_CASE1_TEE = 2'b01;
-localparam [1:0] MODE_CASE2_DIR = 2'b10;
 
 always @(posedge clk or negedge rst_n)
     begin
