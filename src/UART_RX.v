@@ -1,229 +1,220 @@
 `default_nettype none
 
-module UART_RX(clk, rst_n, CLK_Enable, RX_Data, ready, RX);
+module UART_TX(clk, rst_n, TX_WriteENable, CLK_Enable, TX_Data, busy, TX);
 
-input clk, rst_n, CLK_Enable;
-input RX;
-output reg ready;
-output reg [7:0] RX_Data;
+input clk, rst_n, TX_WriteENable, CLK_Enable;
+input [7:0] TX_Data;
+output busy;
+output TX;
 
-localparam [1:0] IDLE_STATE = 2'b00;
-localparam [1:0] START_STATE = 2'b01;
-localparam [1:0] DATA_STATE = 2'b10;
-localparam [1:0] STOP_STATE = 2'b11;
+wire busy;
 
-reg [1:0] State;
-reg [3:0] Sample;
+parameter Idle_State = 2'b00;
+parameter Start_State = 2'b01;
+parameter Data_State = 2'b10;
+parameter Stop_State = 2'b11;
+
+reg TX;
+reg [7:0] Data;
 reg [2:0] Index;
-reg [7:0] Temp_Reg;
-reg [1:0] RX_Sync;
+reg [1:0] State = Idle_State;
 
 always @(posedge clk or negedge rst_n)
     begin
+
         if (!rst_n)
-            begin
-                 State <= IDLE_STATE;
-                 Sample <= 4'd0;
-                 Index <= 3'd0;
-                 Temp_Reg <= 8'h00;
-                 RX_Data <= 8'h00;
-                 ready <= 1'b0;
-                 RX_Sync <= 2'b11;
-            end
+             begin
+                 State <= Idle_State;
+                 Data  <= 8'h00;
+                 Index <= 3'b000;
+                 TX    <= 1'b1;
+             end
         else
-            begin
-                RX_Sync <= {RX_Sync[0], RX};
-                ready <= 1'b0;
 
-        if (CLK_Enable == 1'b1)
-            begin
-                case(State)
-                    IDLE_STATE :
+        case(State)
+
+            Idle_State :
+                begin
+                    TX <= 1'b1;
+                    if (TX_WriteENable == 1'b1)
                         begin
-                            Sample <= 4'd0;
-                               Index  <= 3'd0;
-                                  if (RX_Sync[1] == 1'b0)
-                                      State <= START_STATE;
+                            State <= Start_State;
+                            Data <= TX_Data;
+                            Index <= 3'b000;
                         end
+                end
 
-                    START_STATE :
+            Start_State :
+                begin
+                    if (CLK_Enable == 1'b1)
                         begin
-                            if (Sample == 4'd7)
-                                begin
-                                    if (RX_Sync[1] == 1'b0)
-                                        begin
-                                            Sample <= 4'd0;
-                                            State  <= DATA_STATE;
-                                        end
-                                    else
-                                        begin
-                                            State <= IDLE_STATE;
-                                        end
-                                end
-                                    else
-                                       Sample <= Sample + 4'd1;
+                            TX <= 1'b0;
+                            State <= Data_State;
                         end
+                end
 
-                    DATA_STATE :
+            Data_State :
+                begin
+                    if (CLK_Enable == 1'b1)
                         begin
-                                if (Sample == 4'd15)
-                                     begin
-                                        Sample <= 4'd0;
-                                        Temp_Reg[Index] <= RX_Sync[1];
-                                    if (Index == 3'd7)
-                                       State <= STOP_STATE;
-                                    else
-                                        Index <= Index + 3'd1;
-                                    end
-                                else
-                                    Sample <= Sample + 4'd1;
-                        end
-
-                    STOP_STATE :
-                        begin
-                            if (Sample == 4'd15)
-                                    begin
-                                        State   <= IDLE_STATE;
-                                        Sample  <= 4'd0;
-                                        RX_Data <= Temp_Reg;
-                                        ready   <= 1'b1;
-                                    end
+                            TX <= Data[Index];
+                            if (Index == 3'b111)
+                                State <= Stop_State;
                             else
-                                Sample <= Sample + 4'd1;
+                                Index <= Index + 3'b001;
                         end
+                end
 
-                        default :
-                            begin
-                                State <= IDLE_STATE;
-                            end
+            Stop_State :
+                begin
+                    if (CLK_Enable == 1'b1)
+                        begin
+                            TX <= 1'b1;
+                            State <= Idle_State;
+                        end
+                end
 
-                endcase
-            end
-        end
+            default : 
+                begin
+                    TX <= 1'b1;
+                    State <= Idle_State;
+                end
+
+        endcase
 
     end
 
+    assign busy = (State != Idle_State) ? 1'b1 : 1'b0;
+
 endmodule
 
-module RX_FIFO (clk, rst_n, RX_WriteEN, RX_Write, RX_ReadEN, RX_Read, RX_Empty, RX_Full);
+module TX_FIFO (clk, rst_n, TX_WriteEN, TX_Write, Busy, Byte, Start, TX_Empty, TX_Full, TX_FIFO_Busy);
+    
+input clk, rst_n, TX_WriteEN, Busy;
+input [7:0] TX_Write;
+output TX_Empty, TX_Full, TX_FIFO_Busy;
+output Start;
+output [7:0] Byte;
 
-input clk, rst_n, RX_WriteEN, RX_ReadEN;
-input [7:0] RX_Write;
-output [7:0] RX_Read; 
-output RX_Empty, RX_Full;
+wire clk, rst_n, TX_WriteEN, Busy, TX_Empty, TX_Full, TX_FIFO_Busy, TX_Push, TX_Pop;
+wire [7:0] TX_Write;
 
-wire clk, rst_n, RX_WriteEN, RX_ReadEN, RX_Empty, RX_Full, Pop, Push;
-wire [7:0] RX_Write, RX_Read;
-
-reg [1:0] RX_WritePtr;
-reg [1:0] RX_ReadPtr;
-reg [2:0] RX_Count;
-
-reg [7:0] RX_Mem [0:3];
-
-    assign RX_Empty = (RX_Count == 3'd0);
-    assign RX_Full = (RX_Count == 3'd4);
-    assign RX_Read = RX_Mem[RX_ReadPtr];
-
-    assign Push = RX_WriteEN && (!RX_Full);
-    assign Pop = RX_ReadEN  && (!RX_Empty);
+reg Start;
+reg [1:0] TX_WritePtr;
+reg [1:0] TX_ReadPtr;
+reg [2:0] TX_Count;
+reg [7:0] Byte;
+reg [7:0] TX_Mem [0:3];
 
     always @(posedge clk or negedge rst_n)
         begin
 
             if (!rst_n)
                 begin
-                    RX_Mem[0] <= 8'h00;
-                    RX_Mem[1] <= 8'h00;
-                    RX_Mem[2] <= 8'h00;
-                    RX_Mem[3] <= 8'h00;
-                    RX_WritePtr <= 2'd0;
-                    RX_ReadPtr <= 2'd0;
-                    RX_Count <= 3'd0;
-            end
-            else 
-                begin
-                    if (Push) 
-                        begin
-                            RX_Mem[RX_WritePtr] <= RX_Write;
-                            RX_WritePtr <= RX_WritePtr + 2'd1;
-                        end
-
-                    if (Pop)
-                        begin
-                            RX_ReadPtr <= RX_ReadPtr + 2'd1;
-                        end
-
-    RX_Count <= RX_Count + {2'b00, Push} - {2'b00, Pop};
-       
+                    TX_Mem[0] <= 8'h00;
+                    TX_Mem[1] <= 8'h00;
+                    TX_Mem[2] <= 8'h00;
+                    TX_Mem[3] <= 8'h00;
+                    TX_WritePtr <= 2'd0;
+                    TX_ReadPtr <= 2'd0;
+                    TX_Count <= 3'd0;
+                    Byte<= 8'h00;
+                    Start <= 1'b0;
                 end
-
-        end
-
-endmodule
-
-module RX_Shift_Latch (clk, rst_n, FIFO_Data, FIFO_RX_Empty, FIFO_ReadEN, Boot_RXRE, MMIO_RE, RX_ReadData, RX_Ready, RX_Full);
-input clk, rst_n, FIFO_RX_Empty, Boot_RXRE, MMIO_RE;
-input [7:0] FIFO_Data;
-output FIFO_ReadEN, RX_Ready, RX_Full;
-output [31:0] RX_ReadData;
-
-wire clk, rst_n, FIFO_RX_Empty, Boot_RXRE, MMIO_RE, FIFO_ReadEN, RX_Ready, RX_Full, word_Push, word_Pop;
-wire [7:0] FIFO_Data;
-wire [31:0] RX_ReadData;
-
-reg RX_WordWP;
-reg RX_WordRP;
-reg [1:0]  RX_ByteRX_Count;
-reg [1:0]  RX_WordRX_Count;
-reg [31:0] RX_Latch [0:1];
-reg [23:0] RX_Shift;
-
-always @(posedge clk or negedge rst_n)
-    begin
-
-        if (!rst_n)
-            begin
-                RX_Latch[0] <= 32'h00000000;
-                RX_Latch[1] <= 32'h00000000;
-                RX_Shift <= 24'h000000;
-                RX_ByteRX_Count <= 2'd0;
-                RX_WordWP <= 1'b0;
-                RX_WordRP <= 1'b0;
-                RX_WordRX_Count <= 2'd0;
-            end
             else
                 begin
-                    if (FIFO_ReadEN)
+                    if (TX_Push)
                         begin
-                            if (RX_ByteRX_Count == 2'd3)
-                                begin
-                                    RX_Latch[RX_WordWP] <= {FIFO_Data, RX_Shift};
-                                    RX_WordWP <= ~RX_WordWP;
-                                    RX_ByteRX_Count <= 2'd0;
-                                end
-                            else
-                                begin
-                                    RX_Shift    <= {FIFO_Data, RX_Shift[23:8]};
-                                    RX_ByteRX_Count <= RX_ByteRX_Count + 2'd1;
-                                end
+                             TX_Mem[TX_WritePtr] <= TX_Write;
+                             TX_WritePtr<= TX_WritePtr + 2'd1;
                         end
 
-                    if (word_Pop)
-                        begin
-                            RX_WordRP <= ~RX_WordRP;
-                        end
+            Start <= TX_Pop;
 
-            RX_WordRX_Count <= RX_WordRX_Count + {1'b0, word_Push} - {1'b0, word_Pop};
+            if (TX_Pop)
+                begin
+                Byte <= TX_Mem[TX_ReadPtr];
+                TX_ReadPtr <= TX_ReadPtr + 2'd1;
+                end
+
+            TX_Count <= TX_Count + {2'b00, TX_Push} - {2'b00, TX_Pop};
         end
 
     end
 
-    assign RX_Ready = (RX_WordRX_Count != 2'd0);
-    assign RX_Full = (RX_WordRX_Count == 2'd2);
-    assign RX_ReadData = RX_Latch[RX_WordRP];
-    assign FIFO_ReadEN = (!FIFO_RX_Empty) && (!RX_Full);
-    assign word_Push = FIFO_ReadEN && (RX_ByteRX_Count == 2'd3);
-    assign word_Pop  = (MMIO_RE || Boot_RXRE) && RX_Ready;
+    assign TX_Empty = (TX_Count == 3'd0);
+    assign TX_Full = (TX_Count == 3'd4);
+    assign TX_FIFO_Busy = (!TX_Empty) || Start || Busy;
+    assign TX_Push = TX_WriteEN && (!TX_Full);
+    assign TX_Pop = (!Busy) && (!Start) && (!TX_Empty);
+
+endmodule
+
+module TX_Shift_Latch ( clk, rst_n, MMIO_WriteEN, MMIO_Write, FIFO_TX_Full, FIFO_WriteEN, FIFO_Data, TX_Full, TX_Word_Busy);
+    
+input  clk, rst_n, MMIO_WriteEN, FIFO_TX_Full;
+input [31:0] MMIO_Write;
+output FIFO_WriteEN, TX_Full, TX_Word_Busy;
+output [7:0]FIFO_Data;
+
+wire clk, rst_n, TX_Empty, TX_Full, TX_Word_Busy, MMIO_WriteEN, FIFO_TX_Full, FIFO_WriteEN, word_Push, word_Pop;
+wire [7:0]FIFO_Data;
+wire [31:0] MMIO_Write, CRR_Word;
+    
+    reg TX_WordWP;
+    reg TX_WordRP;
+    reg [1:0] TX_Byte_Count;
+    reg [1:0] TX_Word_Count;
+
+    reg [31:0] TX_Latch [0:1];
+
+    always @(posedge clk or negedge rst_n)
+        begin
+            if (rst_n == 1'b0)
+                begin
+                    TX_Latch[0] <= 32'h00000000;
+                    TX_Latch[1] <= 32'h00000000;
+                    TX_Byte_Count <= 2'd0;
+                    TX_WordWP <= 1'b0;
+                    TX_WordRP <= 1'b0;
+                    TX_Word_Count <= 2'd0;
+                end
+            else
+                begin
+                    if (word_Push)
+                        begin
+                            TX_Latch[TX_WordWP] <= MMIO_Write;
+                            TX_WordWP <= ~TX_WordWP;
+                        end
+
+                    if (FIFO_WriteEN)
+                        begin
+                            if (TX_Byte_Count == 2'd3) 
+                                begin
+                                    TX_Byte_Count <= 2'd0;
+                                    TX_WordRP <= ~TX_WordRP;
+                                end
+                            else
+                                begin
+                                    TX_Byte_Count <= TX_Byte_Count + 2'd1;
+                                end
+                        end
+
+    TX_Word_Count <= TX_Word_Count + {1'b0, word_Push} - {1'b0, word_Pop};
+                end
+
+        end
+
+    assign TX_Empty = (TX_Word_Count == 2'd0);
+    assign TX_Full= (TX_Word_Count == 2'd2);
+    assign TX_Word_Busy = !TX_Empty;
+    assign word_Push = MMIO_WriteEN && (!TX_Full);
+    assign FIFO_WriteEN = (!TX_Empty) && (!FIFO_TX_Full);
+    assign word_Pop = FIFO_WriteEN && (TX_Byte_Count == 2'd3);
+    assign CRR_Word = TX_Latch[TX_WordRP];
+    assign FIFO_Data = (TX_Byte_Count == 2'd0) ? CRR_Word[7:0]   :
+                       (TX_Byte_Count == 2'd1) ? CRR_Word[15:8]  :
+                       (TX_Byte_Count == 2'd2) ? CRR_Word[23:16] :
+                                                 CRR_Word[31:24];
 
 endmodule
