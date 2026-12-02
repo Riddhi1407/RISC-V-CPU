@@ -75,31 +75,32 @@ always @(posedge clk or negedge rst_n)
                                     else
                                         Index <= Index + 3'd1;
                                     end
-                            else
-                                Sample <= Sample + 4'd1;
+                                else
+                                    Sample <= Sample + 4'd1;
                         end
 
                     STOP_STATE :
                         begin
                             if (Sample == 4'd15)
-                                begin
-                                    State   <= IDLE_STATE;
-                                    Sample  <= 4'd0;
-                                    RX_Data <= Temp_Reg;
-                                    ready   <= 1'b1;
-                                end
+                                    begin
+                                        State   <= IDLE_STATE;
+                                        Sample  <= 4'd0;
+                                        RX_Data <= Temp_Reg;
+                                        ready   <= 1'b1;
+                                    end
                             else
                                 Sample <= Sample + 4'd1;
                         end
 
                         default :
-                        begin
-                            State <= IDLE_STATE;
-                        end
+                            begin
+                                State <= IDLE_STATE;
+                            end
 
                 endcase
             end
-            
+        end
+
     end
 
 endmodule
