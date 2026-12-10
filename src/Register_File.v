@@ -30,7 +30,7 @@ module Register_File(clk, rst_n,  Address1, Address2, Address3, WE, WD, Reg_RD1,
             else
                 if (WE && (Address3[3:0] != 4'd0))
                     begin
-                        Registers[Address3[3:0] <= WD;
+                        Registers[Address3[3:0]] <= WD;
                     end
         
         end
