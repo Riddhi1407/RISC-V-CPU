@@ -35,7 +35,7 @@ async def test_project(dut):
                0x00000063,     # beq x0, x0, 0
               ]
 
-    instructions = program + [0x00000013] * 11
+    instructions = program + [0x00000013] * 3
 
     Word = []
     for Instrc in instructions:
