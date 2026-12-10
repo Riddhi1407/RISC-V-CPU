@@ -42,7 +42,7 @@ module tt_um_RISCV_CPU_top (
     wire [31:0] UART_RXW;
     wire        RX_UartRdy, RX_UartFull;
     wire        boot_stall, IMem_WriteEN;
-    wire [3:0]  IMem_AddressW;
+    wire [2:0]  IMem_AddressW;
     wire [31:0] IMem_Write;
     wire        MMIO_UartWE;
     wire [31:0] MMIO_Write;
