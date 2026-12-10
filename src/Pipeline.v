@@ -3,12 +3,12 @@
 module Fetch_Cycle(clk, rst_n, boot, InstrcD, PCD, Instrc_MemWE, Word_Address, Write_Instrc, PC_SrcE, PC_TargetE, PC_Plus4D);
 
 input clk, rst_n,boot, Instrc_MemWE, PC_SrcE;
-input [3:0] Word_Address;
+input [2:0] Word_Address;
 input [31:0] Write_Instrc, PC_TargetE;
 output [31:0] PC_Plus4D, InstrcD, PCD;
     
     wire clk, rst_n,boot, Instrc_MemWE, PC_SrcE;
-    wire [3:0] Word_Address;
+    wire [2:0] Word_Address;
     wire[31:0] PCF, PC_Plus4F, Write_Instrc, PC_TargetE, PC_Next, InstrcF;
 
     reg [31:0] InstrcF_reg, PCF_reg, PC_Plus4F_reg;
