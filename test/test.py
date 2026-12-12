@@ -32,10 +32,10 @@ async def test_project(dut):
                0x01400113,     # addi x2, x0, 20
                0x002081B3,     # add x3,x1, x2
                0x10302023,     # sw x3, 0x100(x0)
-               0x00000063,     # beq x0, x0, 0
+               0xFF1FF06F,     # jal x0, -16
               ]
 
-    instructions = program + [0x00000013] * 3
+    instructions = program
 
     Word = []
     for Instrc in instructions:
