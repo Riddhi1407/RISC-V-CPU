@@ -45,7 +45,7 @@ always @(posedge clk or negedge rst_n)
                             IMem_Address <= Word_IDX;
                             IMem_Write <= RX_ReadData;
 
-                            if (Word_IDX == 3'd7)
+                            if (Word_IDX == 3'd4)
                                         begin
                                             boot <= 1'b0;
                                             Word_IDX <= 3'd0;
